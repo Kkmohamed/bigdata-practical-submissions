@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StorePro Management System</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div>
+                <h2>StorePro</h2>
+                <span>Management System</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <p class="menu-label">MAIN MENU</p>
+
+            <a href="#" class="nav-link active" data-page="dashboard">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="#" class="nav-link" data-page="products">
+                <span>▤</span> Products
+            </a>
+
+            <a href="#" class="nav-link" data-page="categories">
+                <span>▧</span> Categories
+            </a>
+
+            <a href="#" class="nav-link" data-page="departments">
+                <span>▥</span> Departments
+            </a>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="profile-avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>System Manager</small>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="breadcrumb" id="breadcrumb">Management / Dashboard</p>
+                <h1 id="pageTitle">Dashboard</h1>
+            </div>
+
+            <div class="topbar-right">
+                <span class="system-status">
+                    <span class="status-dot"></span>
+                    System Online
+                </span>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+
+        <section class="page-section active" id="dashboardPage">
+
+            <section class="overview">
+                <div class="welcome-text">
+                    <h2>Welcome to StorePro</h2>
+                    <p>Manage your store operations from one place.</p>
+                </div>
+            </section>
+
+            <div class="dashboard-cards">
+
+                <div class="dashboard-card">
+                    <h3>Products</h3>
+                    <p>Manage your product collection.</p>
+                    <button class="primary-btn" data-go="products">
+                        View Products
+                    </button>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>Categories</h3>
+                    <p>Organize your product categories.</p>
+                    <button class="primary-btn" data-go="categories">
+                        View Categories
+                    </button>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>Departments</h3>
+                    <p>Manage your store departments.</p>
+                    <button class="primary-btn" data-go="departments">
+                        View Departments
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- PRODUCTS -->
+
+        <section class="page-section" id="productsPage" hidden>
+
+            <section class="overview">
+                <div class="welcome-text">
+                    <h2>Manage Your Products</h2>
+                    <p>Organize, track and manage your inventory efficiently.</p>
+                </div>
+
+                <button class="primary-btn" id="openAddModal">
+                    + Add New Product
+                </button>
+            </section>
+
+            <section class="toolbar">
+
+                <div class="search-box">
+                    <span>⌕</span>
+                    <input type="search" id="searchInput"
+                        placeholder="Search products by name or ID...">
+                </div>
+
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                </select>
+
+                <select id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+
+            </section>
+
+            <section class="products-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Products Collection</h2>
+                        <p>Browse and manage your product catalog.</p>
+                    </div>
+
+                    <span id="productCount">0 Products</span>
+                </div>
+
+                <div class="products-grid" id="productsContainer"></div>
+
+                <div id="emptyState" class="empty-state" hidden>
+                    <h3>No Products Found</h3>
+                    <p>Try changing your search or add a new product.</p>
+                </div>
+
+            </section>
+
+        </section>
+
+        <!-- CATEGORIES -->
+
+        <section class="page-section" id="categoriesPage" hidden>
+            <section class="overview">
+                <div class="welcome-text">
+                    <h2>Categories Management</h2>
+                    <p>Manage your product categories.</p>
+                </div>
+            </section>
+            <div class="empty-state">
+                <h3>Categories</h3>
+                <p>Categories management will be connected next.</p>
+            </div>
+        </section>
+
+        <!-- DEPARTMENTS -->
+
+        <section class="page-section" id="departmentsPage" hidden>
+            <section class="overview">
+                <div class="welcome-text">
+                    <h2>Departments Management</h2>
+                    <p>Manage your store departments.</p>
+                </div>
+            </section>
+            <div class="empty-state">
+                <h3>Departments</h3>
+                <p>Departments management will be connected next.</p>
+            </div>
+        </section>
+
+    </main>
+
+</div>
+
+<!-- PRODUCT MODAL -->
+
+<div class="modal-overlay" id="productModal">
+
+    <div class="product-modal">
+
+        <div class="modal-header">
+            <div>
+                <h2 id="modalTitle">Add New Product</h2>
+                <p>Enter the product information below.</p>
+            </div>
+
+            <button class="close-btn" id="closeModal">&times;</button>
+        </div>
+
+        <form id="productForm">
+
+            <input type="hidden" id="productId">
+
+            <div class="form-group">
+                <label for="productName">Product Name</label>
+                <input type="text" id="productName" required>
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="productCardId">Product ID</label>
+                    <input type="number" id="productCardId" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="productPrice">Price</label>
+                    <input type="number" id="productPrice" min="0" step="any" required>
+                </div>
+
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="productCategory">Category</label>
+                    <select id="productCategory" required>
+                        <option value="">Select Category</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="productStatus">Status</label>
+                    <select id="productStatus" required>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label>Product Image</label>
+
+                <div class="image-upload-area" id="imageUploadArea">
+
+                    <input type="file" id="productImage" accept="image/*" hidden>
+
+                    <div id="uploadPlaceholder">
+                        <div class="upload-icon">↑</div>
+                        <h3>Upload Product Image</h3>
+                        <p>Drag and drop or click to browse</p>
+                        <small>Image files only</small>
+                    </div>
+
+                    <img id="imagePreview" alt="Product Preview" hidden>
+
+                    <button type="button" id="removeImage" hidden>
+                        Remove Image
+                    </button>
+
+                </div>
+            </div>
+
+            <div class="modal-actions">
+
+                <button type="button" class="secondary-btn" id="cancelModal">
+                    Cancel
+                </button>
+
+                <button type="submit" class="primary-btn" id="saveProductBtn">
+                    Save Product
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
