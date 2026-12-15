@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Students Registry</title>
+<style>
+  :root{
+    --paper:#fbfaf7; --card:#ffffff; --ink:#1d2430; --muted:#6b7787;
+    --line:#e4e0d8; --brand:#0f766e; --brand2:#f59e0b; --bad:#b42318; --ok:#067647;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Segoe UI",Tahoma,system-ui,sans-serif; padding:0 0 70px;
+  }
+  .top{
+    background:var(--card); border-bottom:1px solid var(--line);
+    padding:22px 20px; display:flex; align-items:center; justify-content:space-between;
+    gap:16px; flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px #d7efec}
+  h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.2px}
+  .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .count{font-size:13px;color:var(--muted)}
+  .count b{color:var(--ink)}
+
+  main{max-width:1040px;margin:26px auto;padding:0 20px}
+
+  .adder{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:22px}
+  .adder h2{margin:0 0 12px;font-size:14px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+  .row{display:grid;grid-template-columns:1.6fr .9fr 1.2fr .6fr auto;gap:10px}
+  input,select{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;
+    background:#fff;color:var(--ink);font-size:14px;outline:none;
+  }
+  input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px #d7efec}
+  button{
+    padding:10px 16px;border-radius:9px;border:0;font-size:14px;font-weight:600;cursor:pointer;
+    background:var(--brand);color:#fff;
+  }
+  button:hover{filter:brightness(1.06)}
+  .mini{padding:7px 12px;font-size:13px}
+  .link{background:transparent;color:var(--brand);border:1px solid var(--line)}
+  .del{background:transparent;color:var(--bad);border:1px solid #f3d3d0}
+  .del:hover{background:#fdf2f1}
+
+  #msg{margin-top:12px;font-size:13px;min-height:18px}
+  #msg.ok{color:var(--ok)} #msg.err{color:var(--bad)}
+
+  table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  th,td{padding:13px 16px;text-align:left;font-size:14px;border-bottom:1px solid var(--line)}
+  th{background:#f6f4ef;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#fcfbf8}
+  td.act{text-align:right;white-space:nowrap}
+  td.act button{margin-left:6px}
+  .code{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--muted)}
+  .gpa{font-weight:700}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+  .b1{color:#0f766e;border-color:#bfe3df;background:#effaf8}
+  .b2{color:#8a5a00;border-color:#f3e0bb;background:#fdf6e7}
+  .b3{color:#3b3f8f;border-color:#d6d7f2;background:#f3f3fd}
+  .empty{padding:36px;text-align:center;color:var(--muted)}
+  tr.editing{background:#fffaf0}
+  @media(max-width:780px){
+    .row{grid-template-columns:1fr 1fr}
+    .row button{grid-column:1/-1}
+    table,thead,tbody,th,td,tr{display:block}
+    thead{display:none}
+    tr{border-bottom:1px solid var(--line);padding:10px 0}
+    td{border:0;padding:5px 16px}
+    td.act{text-align:left;padding-top:10px}
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">
+    <span class="dot"></span>
+    <div>
+      <h1>Students Registry</h1>
+      <div class="sub">Big Data Lab &middot; Express + MongoDB</div>
+    </div>
+  </div>
+  <div class="count">Showing <b id="count">0</b> students</div>
+</div>
+
+<main>
+  <section class="adder">
+    <h2>Add a student</h2>
+    <div class="row">
+      <input id="name" placeholder="Full name" />
+      <input id="code" placeholder="Code" />
+      <input id="department" placeholder="Department" />
+      <input id="gpa" type="number" step="0.1" min="0" max="4" placeholder="GPA" />
+      <button id="addBtn">Add</button>
+    </div>
+    <div id="msg"></div>
+  </section>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Student</th><th>Code</th><th>Department</th><th>GPA</th><th></th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div id="empty" class="empty" hidden>No students yet. Add the first one above.</div>
+</main>
+
+<script>
+const rowsEl = document.getElementById('rows');
+const msgEl  = document.getElementById('msg');
+const emptyEl = document.getElementById('empty');
+const countEl = document.getElementById('count');
+let editingId = null;
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const badgeClass = d => d === 'Data Science' ? 'b3' : (d === 'Information Systems' ? 'b2' : 'b1');
+
+function say(text, kind){
+  msgEl.textContent = text || '';
+  msgEl.className = kind || '';
+  if(text) setTimeout(() => { if(msgEl.textContent === text) say(''); }, 4000);
+}
+
+async function api(url, options){
+  const res = await fetch(url, options);
+  let data = null;
+  try { data = await res.json(); } catch(e) { data = null; }
+  if(!res.ok) throw new Error((data && data.error) || 'Request failed: ' + res.status);
+  return data;
+}
+
+function rowFor(s){
+  const tr = document.createElement('tr');
+
+  if(editingId === s._id){
+    tr.className = 'editing';
+    tr.innerHTML = `
+      <td><input class="e-name" value="${esc(s.name)}" /></td>
+      <td><input class="e-code" value="${esc(s.code || '')}" /></td>
+      <td><input class="e-dep" value="${esc(s.department || '')}" /></td>
+      <td><input class="e-gpa" type="number" step="0.1" min="0" max="4" value="${s.gpa ?? ''}" /></td>
+      <td class="act">
+        <button class="mini save">Save</button>
+        <button class="mini link cancel">Cancel</button>
+      </td>`;
+    tr.querySelector('.save').onclick = async () => {
+      const body = {
+        name: tr.querySelector('.e-name').value,
+        code: tr.querySelector('.e-code').value,
+        department: tr.querySelector('.e-dep').value,
+        gpa: tr.querySelector('.e-gpa').value
+      };
+      if(!body.name.trim()) return say('Name is required', 'err');
+      try {
+        await api('/students/' + s._id, {
+          method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+        });
+        editingId = null; say('Student updated', 'ok'); load();
+      } catch(err){ say(err.message, 'err'); }
+    };
+    tr.querySelector('.cancel').onclick = () => { editingId = null; load(); };
+    return tr;
+  }
+
+  tr.innerHTML = `
+    <td><strong>${esc(s.name)}</strong></td>
+    <td class="code">${esc(s.code || '—')}</td>
+    <td><span class="badge ${badgeClass(s.department)}">${esc(s.department || '—')}</span></td>
+    <td class="gpa">${s.gpa ?? '—'}</td>
+    <td class="act">
+      <button class="mini link edit">Edit</button>
+      <button class="mini del remove">Delete</button>
+    </td>`;
+  tr.querySelector('.edit').onclick = () => { editingId = s._id; load(); };
+  tr.querySelector('.remove').onclick = async () => {
+    if(!confirm('Delete ' + s.name + '?')) return;
+    try {
+      await api('/students/' + s._id, { method:'DELETE' });
+      say('Student deleted', 'ok'); load();
+    } catch(err){ say(err.message, 'err'); }
+  };
+  return tr;
+}
+
+async function load(){
+  try {
+    const students = await api('/students');
+    rowsEl.innerHTML = '';
+    countEl.textContent = students.length;
+    emptyEl.hidden = students.length > 0;
+    students.forEach(s => rowsEl.appendChild(rowFor(s)));
+  } catch(err){
+    say(err.message, 'err');
+  }
+}
+
+document.getElementById('addBtn').onclick = async () => {
+  const body = {
+    name: document.getElementById('name').value,
+    code: document.getElementById('code').value,
+    department: document.getElementById('department').value,
+    gpa: document.getElementById('gpa').value
+  };
+  if(!body.name.trim()) return say('Name is required', 'err');
+  try {
+    await api('/students', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+    });
+    ['name','code','department','gpa'].forEach(id => document.getElementById(id).value = '');
+    say('Student added', 'ok');
+    load();
+  } catch(err){ say(err.message, 'err'); }
+};
+
+load();
+</script>
+</body>
+</html>
