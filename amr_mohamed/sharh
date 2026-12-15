@@ -1,0 +1,215 @@
+شرح مشروع البيج داتا: تاسك 1 و 2 و 3 و 4 مع بعض
+=================================================
+
+ده مشروع واحد فيه التاسكات الأربعة كلها. يعني لما المعيدة تسألك على أي تاسك، هتلاقيه في نفس المشروع.
+
+شكل الفولدر بعد ما تخلص:
+
+bigdata-crud
+  server.js
+  seed.js
+  package.json
+  .env
+  config\db.js
+  routes\students.js
+  public\index.html
+  public\script.js
+
+
+=================================================
+1) كل ملف بيعمل إيه (بالأسماء)
+=================================================
+
+server.js
+  بيقرا .env، وبيتصل بمونجو، وبيشغل السيرفر على بورت 3000.
+  فيه سطرين مهمين:
+  app.use(express.json())  -> بيخلي req.body يشتغل مع POST و PATCH.
+  app.use(express.static('public')) -> بيخلي السيرفر يفتح public\index.html لوحده لما تكتب localhost:3000.
+  و app.use('/students', ...) -> أي طلب على /students بيروح لملف routes\students.js.
+
+config\db.js
+  الاتصال بمونجو. connectDB() بتفتح الاتصال مرة واحدة، و getDB() بترجع الداتابيز لأي ملف تاني.
+  (نفس الملف اللي في تاسك 1، مش اتغير.)
+
+routes\students.js
+  فيه كل الأوامر بتاعة /students:
+  GET    /students       -> تاسك 2: بيجيب كل الطلاب.
+  POST   /students       -> تاسك 3: بيضيف طالب جديد.
+  PATCH  /students/:id   -> تاسك 4: بيعدل طالب.
+  DELETE /students/:id   -> تاسك 4: بيمسح طالب.
+  وفيه كمان معالجة الإيرورز (ID غلط / طالب مش موجود / بيانات ناقصة).
+
+public\index.html
+  البيدج نفسها: الجدول + الفورم. لون أبيض وأسود، من غير أي مكتبات.
+  آخر سطر فيها: <script src="script.js"></script> -> بيحمّل ملف الجافاسكريبت.
+
+public\script.js
+  اللي بيكلم السيرفر من المتصفح بـ fetch:
+  fetch('/students')                -> GET، بيعرض الداتا في الجدول.
+  fetch('/students', POST)          -> بيضيف طالب من الفورم.
+  fetch('/students/ID', PATCH)      -> بيعدل الطالب اللي داس عليه "تعديل".
+  fetch('/students/ID', DELETE)     -> بيمسح الطالب اللي داس عليه "مسح".
+  ولو السيرفر رجّع إيرور، بيطبع رسالته تحت الجدول.
+
+seed.js
+  بيمسح كوليكشن students ويدخل 5 طلاب (اسم، إيميل، سن، كورس). بيتشغل بـ npm run seed.
+  (نفس ملف تاسك 1.)
+
+package.json
+  اسم المشروع والمكتبات (express، mongodb، dotenv) والأوامر (npm start، npm run seed).
+
+.env
+  PORT=3000 و MONGO_URI=mongodb://127.0.0.1:27017 و DB_NAME=bigdata_lab.
+
+
+=================================================
+2) إيه اللي بيعمله كل تاسك بالظبط
+=================================================
+
+تاسك 1 (الأساس)
+  سيرفر Express + اتصال مونجو + كوليكشن students فيها داتا + راوت بيقرا منها.
+
+تاسك 2 (عرض الداتا - Read)
+  البيدج اللي السيرفر بيفتحها فيها جدول.
+  أول ما تفتحها، script.js بيعمل GET /students، والسيرفر بيروح لمونجو بـ find().toArray()،
+  وبيرجع JSON، والصفحة بتحولهم لصفوف في الجدول.
+  يعني الداتا جاية من مونجو مش مكتوبة في الـ HTML.
+
+تاسك 3 (إضافة - Create)
+  الفورم تحت الجدول. لما تدوس "ضيف طالب":
+  - script.js بيجمع القيم ويبعتهم POST /students بـ JSON.
+  - السيرفر بيتأكد إن الاسم والإيميل والسن موجودين (لو ناقص بيرجع 400).
+  - بيدخل الطالب في مونجو بـ insertOne.
+  - الصفحة بتنادي loadStudents() تاني، فالجدول يتحدث فورًا من غير refresh.
+
+تاسك 4 (تعديل ومسح - Update & Delete)
+  كل صف في الجدول فيه زرارين:
+  - "تعديل": بيملا الفورم ببيانات الطالب، والزرار بيتحول لـ"حفظ التعديل". لما تحفظ، بيبعت PATCH /students/ID.
+    السيرفر بيعمل updateOne بـ $set على الحقول اللي اتغيرت بس.
+  - "مسح": بيسألك تأكيد، وبعدها DELETE /students/ID، والسيرفر بيعمل deleteOne.
+  معالجة الإيرورز:
+  - لو الـ ID مش ObjectId صحيح (زي /students/123) -> 400 "الـ ID غلط".
+  - لو الـ ID صحيح بس مفيش طالب بيه -> 404 "الطالب مش موجود".
+  - لو بعت PATCH من غير أي حقل -> 400 "مفيش حاجة تتعدل".
+  - أي مشكلة في السيرفر -> 500.
+  الرسالة دي بتظهر في المستطيل تحت الجدول.
+
+
+=================================================
+3) الخطوات على جهازك (أسرع طريقة: من فولدر تاسك 1)
+=================================================
+
+الطريقة دي أسرع لأن node_modules موجودة بالفعل، فمش محتاج npm install تاني.
+(لو مش عايز تحتفظ بفولدر تاسك 1، بدل xcopy اكتب: ren task1-mongo-crud bigdata-crud)
+
+1. افتح PowerShell واكتب:
+
+cd $HOME\Desktop
+xcopy task1-mongo-crud bigdata-crud /E /I
+
+2. بدّل ملف server.js بالملف الجديد، وبدّل routes\students.js بالملف الجديد.
+3. اعمل فولدر جديد اسمه public جوه bigdata-crud، وحط فيه index.html و script.js.
+4. شغل السيرفر:
+
+cd $HOME\Desktop\bigdata-crud
+npm start
+
+5. افتح المتصفح على:
+
+http://localhost:3000
+
+(مش /students زي قبل كده، لأن السيرفر بقى بيفتح البيدج لوحده.)
+
+لو حبيت تعمل الفولدر من الأول خالص:
+1. اعمل فولدر bigdata-crud وجواه config و routes و public.
+2. حط كل ملف في مكانه زي الشكل اللي فوق.
+3. npm install
+4. npm run seed   (لو الداتا مش موجودة)
+5. npm start
+
+
+أسماء الملفات اللي هتوصلك على واتساب، واسمها النهائي:
+
+  server.js.txt            -> server.js
+  seed.js.txt              -> seed.js
+  package.json.txt         -> package.json
+  env.txt                  -> .env
+  config-db.js.txt         -> config\db.js
+  routes-students.js.txt   -> routes\students.js
+  public-index.html.txt    -> public\index.html
+  public-script.js.txt     -> public\script.js
+
+لو نزلتهم في فولدر Downloads، الأوامر دي بتظبط الأسامي والأماكن كلها:
+
+cd $HOME\Downloads
+ren server.js.txt server.js
+ren seed.js.txt seed.js
+ren package.json.txt package.json
+ren env.txt .env
+ren config-db.js.txt db.js
+ren routes-students.js.txt students.js
+ren public-index.html.txt index.html
+ren public-script.js.txt script.js
+cd $HOME\Desktop
+mkdir bigdata-crud
+cd bigdata-crud
+mkdir config
+mkdir routes
+mkdir public
+move $HOME\Downloads\server.js .
+move $HOME\Downloads\seed.js .
+move $HOME\Downloads\package.json .
+move $HOME\Downloads\.env .
+move $HOME\Downloads\db.js config\db.js
+move $HOME\Downloads\students.js routes\students.js
+move $HOME\Downloads\index.html public\index.html
+move $HOME\Downloads\script.js public\script.js
+npm install
+npm run seed
+npm start
+
+
+=================================================
+4) إزاي تجرب كل تاسك (والسكرين شوت اللي تبعته)
+=================================================
+
+تاسك 2
+  افتح http://localhost:3000 -> هتلاقي جدول فيه 5 طلاب.
+  ولو فتحت http://localhost:3000/students هتلاقي نفس الداتا JSON خام (ده اللي الصفحة بتقراه).
+  سكرين: البيدج وفيها الجدول + التيرمنال والسيرفر شغال.
+
+تاسك 3
+  اكتب في الفورم: اسم، إيميل، سن (الكورس متكتوب Big Data). دوس "ضيف طالب".
+  هتلاقي الطالب ظهر في الجدول على طول، وكمان في Compass في كوليكشن students.
+  سكرين: الفورم بعد ما ضفت + الصف الجديد في الجدول.
+
+تاسك 4
+  دوس "تعديل" في أي صف، غيّر السن، دوس "حفظ التعديل" -> الرقم بيتغير في الجدول.
+  دوس "مسح" في صف، ووافق على التأكيد -> الصف بيختفي.
+  سكرين: بعد التعديل، وبعد المسح.
+
+الإيرورز
+  افتح البيدج، ودوس F12 -> Console، واكتب الأوامر دي واحدة واحدة:
+
+fetch('/students/123', { method: 'DELETE' }).then(r => r.json().then(d => console.log(r.status, d)))
+fetch('/students/aaaaaaaaaaaaaaaaaaaaaaaa', { method: 'DELETE' }).then(r => r.json().then(d => console.log(r.status, d)))
+fetch('/students', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: '' }) }).then(r => r.json().then(d => console.log(r.status, d)))
+
+  الأول بيرجع 400 "الـ ID غلط".
+  التاني بيرجع 404 "الطالب مش موجود".
+  التالت بيرجع 400 "الاسم والإيميل والسن مطلوبين".
+  سكرين: الـ Console وفيه التلات نتايج.
+
+معنى الأرقام لو سألتك المعيدة:
+  200 تمام / 201 اتعمل جديد / 400 الطلب غلط (بيانات ناقصة أو ID غلط) / 404 مش موجود / 500 مشكلة في السيرفر.
+
+
+=================================================
+5) لو سألتك المعيدة: "اشرحلي إنت عملت إيه"
+=================================================
+
+- المشروع Node + Express + MongoDB، وفولدر public فيه البيدج، وفولدر routes فيه الأوامر.
+- البيدج بتجيب الداتا من مونجو بـ fetch GET على /students، والسيرفر بيقراها بـ find().toArray().
+- الإضافة فورم بيبعت POST، والسيرفر بيتحقق من البيانات وبعدين insertOne.
+- التعديل PATCH بيعمل updateOne بـ $set، والمسح DELETE بيعمل deleteOne.
+- لو الـ ID غلط بيرجع 400، ولو الطالب مش موجود بيرجع 404، والرسالة بتظهر للمستخدم في الصفحة.
