@@ -1,23 +1,37 @@
-# Big Data Practical — Students CRUD
+# Big Data Practical - Students CRUD
 
 Node.js + Express + MongoDB + Docker.
 
+## Files
+
+- `server.js` - starts the server
+- `config/db.js` - MongoDB connection (task 1)
+- `routes/students.js` - GET, POST, PATCH, DELETE (tasks 2, 3, 4)
+- `seed.js` - first data
+- `public/index.html` - the page
+- `public/script.js` - the front-end JavaScript
+
 ## Fields
+
 name, email, age, course
 
 ## Routes
-- `GET /students` — كل الطلبة
-- `POST /students` — إضافة (400 لو الاسم أو الإيميل أو السن ناقص)
-- `PATCH /students/:id` — تعديل (400 لو الـ id غلط، 404 لو الطالب مش موجود)
-- `DELETE /students/:id` — مسح (نفس الأخطاء)
+
+- `GET /students`
+- `POST /students` - 400 if name, email or age is missing
+- `PATCH /students/:id` - 400 for a wrong id, 404 if not found
+- `DELETE /students/:id` - 400 for a wrong id, 404 if not found
 
 ## Run with Docker
+
 ```
 docker compose up --build
 ```
+
 Then open http://localhost:3000
 
-## Run locally (without Docker)
+## Run without Docker
+
 ```
 npm install
 npm start
