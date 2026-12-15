@@ -1,0 +1,39 @@
+services:
+  web:
+    build: .
+    container_name: techstore-web
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGO_URL=mongodb://${MONGO_USER}:${MONGO_PASS}@mongo:27017/?authSource=admin
+      - PORT=3000
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - app-net
+
+  mongo:
+    image: mongo:7
+    container_name: techstore-mongo
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASS}
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: mongosh --quiet --eval "db.runCommand({ping:1})"
+      interval: 10s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - app-net
+
+volumes:
+  mongo-data:
+
+networks:
+  app-net:
