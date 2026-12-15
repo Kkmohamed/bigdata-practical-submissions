@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Products Manager</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      min-height: 100vh;
+      margin: 0;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      padding: 28px 16px;
+      background-color: #dce9ef;
+      background-image: linear-gradient(135deg, #dce9ef 0%, #e4ece8 55%, #e8e4f0 100%);
+      color: #243746;
+    }
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 16px 20px;
+      background-color: #c9dde7;
+      border: 1px solid #b0cbd8;
+      border-radius: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #1f3c50;
+    }
+    .form-card {
+      background-color: #f4f8fa;
+      border: 1px solid #c6dce6;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 10px rgba(31, 60, 80, 0.06);
+    }
+    .add-card {
+      background-color: #e6f0eb;
+      border-color: #c2d8cd;
+    }
+    .edit-card {
+      background-color: #f7efe0;
+      border-color: #e2cfa9;
+      display: none;
+    }
+    .edit-card.active {
+      display: block;
+    }
+    .form-title {
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      color: #244357;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: #344e61;
+    }
+    .field input {
+      width: 100%;
+      padding: 9px 11px;
+      font-size: 14px;
+      background-color: #ffffff;
+      color: #243746;
+      border: 1px solid #b8ced9;
+      border-radius: 7px;
+      outline: none;
+    }
+    .field input:focus {
+      border-color: #4f7f9e;
+      box-shadow: 0 0 0 3px rgba(79, 127, 158, 0.18);
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      background-color: #4f7f9e;
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+    }
+    button:hover {
+      background-color: #3f6b87;
+    }
+    button.btn-add {
+      background-color: #558672;
+    }
+    button.btn-add:hover {
+      background-color: #45705e;
+    }
+    button.btn-edit {
+      background-color: #5b89a6;
+      padding: 6px 11px;
+    }
+    button.btn-edit:hover {
+      background-color: #48718c;
+    }
+    button.btn-delete {
+      background-color: #c77272;
+      padding: 6px 11px;
+    }
+    button.btn-delete:hover {
+      background-color: #b05c5c;
+    }
+    button.btn-cancel {
+      background-color: #84949e;
+    }
+    button.btn-cancel:hover {
+      background-color: #6d7d87;
+    }
+    .status {
+      padding: 11px 15px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+    .status.info {
+      background-color: #ddebe4;
+      color: #274f3f;
+      border-color: #bad3c7;
+    }
+    .status.error {
+      background-color: #f5dfdf;
+      color: #873838;
+      border-color: #e0b8b8;
+      font-weight: bold;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background-color: #f5f9fb;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(31, 60, 80, 0.06);
+      border: 1px solid #c6dce6;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border-bottom: 1px solid #dce9ef;
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background-color: #dce9ef;
+      font-weight: bold;
+      color: #1f3c50;
+    }
+    tbody tr {
+      background-color: #fafcfd;
+    }
+    tbody tr:nth-child(even) {
+      background-color: #eef5f8;
+    }
+    tbody tr:hover {
+      background-color: #e1edf3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Products Store</h1>
+      <button id="refreshBtn" type="button">Refresh</button>
+    </div>
+
+    <form id="addForm" class="form-card add-card">
+      <div class="form-title">Add New Product</div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="nameInput">name</label>
+          <input id="nameInput" type="text" placeholder="e.g. Keyboard" required />
+        </div>
+        <div class="field">
+          <label for="priceInput">price</label>
+          <input id="priceInput" type="number" step="any" placeholder="e.g. 35" required />
+        </div>
+        <div class="field">
+          <label for="categoryInput">category</label>
+          <input id="categoryInput" type="text" placeholder="e.g. Electronics" required />
+        </div>
+        <div class="field">
+          <button type="submit" class="btn-add">Add Product</button>
+        </div>
+      </div>
+    </form>
+
+    <form id="editForm" class="form-card edit-card">
+      <div class="form-title">Edit Product (<span id="editingIdLabel"></span>)</div>
+      <input id="editDocId" type="hidden" />
+      <div class="form-grid">
+        <div class="field">
+          <label for="editNameInput">name</label>
+          <input id="editNameInput" type="text" required />
+        </div>
+        <div class="field">
+          <label for="editPriceInput">price</label>
+          <input id="editPriceInput" type="number" step="any" required />
+        </div>
+        <div class="field">
+          <label for="editCategoryInput">category</label>
+          <input id="editCategoryInput" type="text" required />
+        </div>
+        <div class="field">
+          <div class="btn-row">
+            <button type="submit">Save Changes</button>
+            <button id="cancelEditBtn" type="button" class="btn-cancel">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <div id="status" class="status info">Loading products...</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>_id</th>
+            <th>name</th>
+            <th>price</th>
+            <th>category</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const tbodyEl = document.getElementById("tableBody");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    const addForm = document.getElementById("addForm");
+    const nameInput = document.getElementById("nameInput");
+    const priceInput = document.getElementById("priceInput");
+    const categoryInput = document.getElementById("categoryInput");
+
+    const editForm = document.getElementById("editForm");
+    const editDocId = document.getElementById("editDocId");
+    const editingIdLabel = document.getElementById("editingIdLabel");
+    const editNameInput = document.getElementById("editNameInput");
+    const editPriceInput = document.getElementById("editPriceInput");
+    const editCategoryInput = document.getElementById("editCategoryInput");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+
+    const columns = ["_id", "name", "price", "category"];
+
+    function setStatus(message, type = "info") {
+      statusEl.textContent = message;
+      statusEl.className = `status ${type}`;
+    }
+
+    function formatValue(val) {
+      if (val === null || val === undefined) return "";
+      if (typeof val === "object") return JSON.stringify(val);
+      return String(val);
+    }
+
+    function openEditForm(doc) {
+      editDocId.value = doc._id;
+      editingIdLabel.textContent = doc._id;
+      editNameInput.value = formatValue(doc.name);
+      editPriceInput.value = formatValue(doc.price);
+      editCategoryInput.value = formatValue(doc.category);
+      editForm.classList.add("active");
+      editNameInput.focus();
+    }
+
+    function closeEditForm() {
+      editForm.reset();
+      editDocId.value = "";
+      editingIdLabel.textContent = "";
+      editForm.classList.remove("active");
+    }
+
+    async function deleteItem(docId) {
+      try {
+        const response = await fetch(`/api/items/${encodeURIComponent(docId)}`, {
+          method: "DELETE",
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || `HTTP ${response.status}`);
+        }
+        if (editDocId.value === docId) {
+          closeEditForm();
+        }
+        await loadItems();
+        setStatus("Product deleted successfully!", "info");
+      } catch (err) {
+        setStatus(`Error: Failed to delete product (${err.message}).`, "error");
+      }
+    }
+
+    function renderTable(items) {
+      tbodyEl.innerHTML = "";
+
+      if (!Array.isArray(items) || items.length === 0) {
+        setStatus("No products found in database.", "info");
+        return;
+      }
+
+      items.forEach((doc) => {
+        const tr = document.createElement("tr");
+
+        columns.forEach((col) => {
+          const td = document.createElement("td");
+          td.textContent = formatValue(doc[col]);
+          tr.appendChild(td);
+        });
+
+        const actionTd = document.createElement("td");
+        const btnGroup = document.createElement("div");
+        btnGroup.className = "btn-row";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "btn-edit";
+        editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", () => openEditForm(doc));
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "btn-delete";
+        deleteBtn.textContent = "Delete";
+        deleteBtn.addEventListener("click", () => deleteItem(doc._id));
+
+        btnGroup.appendChild(editBtn);
+        btnGroup.appendChild(deleteBtn);
+        actionTd.appendChild(btnGroup);
+        tr.appendChild(actionTd);
+
+        tbodyEl.appendChild(tr);
+      });
+
+      setStatus(`Total products: ${items.length}`, "info");
+    }
+
+    async function loadItems() {
+      setStatus("Loading products...", "info");
+      try {
+        const response = await fetch("/api/items");
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        renderTable(data);
+      } catch (err) {
+        tbodyEl.innerHTML = "";
+        setStatus(`Error: Unable to load products (${err.message}).`, "error");
+      }
+    }
+
+    addForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        name: nameInput.value.trim(),
+        price: priceInput.value.trim(),
+        category: categoryInput.value.trim(),
+      };
+
+      try {
+        const response = await fetch("/api/items", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || `HTTP ${response.status}`);
+        }
+
+        addForm.reset();
+        await loadItems();
+        setStatus("Product added successfully!", "info");
+      } catch (err) {
+        setStatus(`Error: Failed to add product (${err.message}).`, "error");
+      }
+    });
+
+    editForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const docId = editDocId.value.trim();
+
+      const payload = {
+        name: editNameInput.value.trim(),
+        price: editPriceInput.value.trim(),
+        category: editCategoryInput.value.trim(),
+      };
+
+      try {
+        const response = await fetch(`/api/items/${encodeURIComponent(docId)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || `HTTP ${response.status}`);
+        }
+
+        closeEditForm();
+        await loadItems();
+        setStatus("Product updated successfully!", "info");
+      } catch (err) {
+        setStatus(`Error: Failed to update product (${err.message}).`, "error");
+      }
+    });
+
+    cancelEditBtn.addEventListener("click", closeEditForm);
+    refreshBtn.addEventListener("click", loadItems);
+    loadItems();
+  </script>
+</body>
+</html>
