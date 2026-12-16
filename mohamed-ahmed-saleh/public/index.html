@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TechStore - Products Inventory</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="page-header">
+      <div class="container">
+        <h1>TechStore Inventory</h1>
+        <p class="subtitle">
+          Manage shop products directly with Express &amp; MongoDB
+        </p>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="alert-box" class="alert hidden" role="alert"></div>
+
+      <section class="card">
+        <h2 id="form-title">Add New Product</h2>
+        <form id="product-form" class="product-form">
+          <div class="form-group">
+            <label for="name">Product Name</label>
+            <input
+              type="text"
+              id="name"
+              placeholder="e.g. Wireless Mouse"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="category">Category</label>
+            <input
+              type="text"
+              id="category"
+              placeholder="e.g. Accessories"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="price">Price (EGP)</label>
+            <input
+              type="number"
+              id="price"
+              placeholder="e.g. 450"
+              min="0"
+              step="any"
+              required
+            />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="submit-btn" class="btn btn-primary">
+              Add Product
+            </button>
+            <button
+              type="button"
+              id="cancel-btn"
+              class="btn btn-secondary hidden"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="table-header">
+          <h2>Products List</h2>
+          <span id="status" class="badge">Loading...</span>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price (EGP)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="products-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
